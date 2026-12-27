@@ -1,0 +1,38 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "patchcross"
+version = "0.1.0"
+description = "Replay original and proposed pytest suites against both sides of a Git change."
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+dependencies = ["pytest>=8,<10"]
+keywords = ["pytest", "regression-testing", "code-review", "git"]
+
+[project.urls]
+Repository = "https://github.com/Orange-Kirk/PatchCross"
+Issues = "https://github.com/Orange-Kirk/PatchCross/issues"
+Releases = "https://github.com/Orange-Kirk/PatchCross/releases"
+
+[project.scripts]
+patchcross = "patchcross.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+patchcross = ["template.html"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+
+[tool.ruff]
+target-version = "py311"
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "I", "B", "UP"]

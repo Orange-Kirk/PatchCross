@@ -1,0 +1,1003 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"
+    />
+    <title>PatchCross · Patch review</title>
+    <style>
+      :root {
+        --ink: #192d2b;
+        --muted: #57706e;
+        --stroke: #d9e2dc;
+        --paper: #fff;
+        --bg: #f5f7f3;
+        --green: #08644e;
+        --lime: #c3f38b;
+        --red: #ab3829;
+        --blue: #415799;
+        --amber: #865017;
+        --mono: ui-monospace, Consolas, "Liberation Mono", monospace;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        color: var(--ink);
+        background: var(--bg);
+        font:
+          15px/1.55 -apple-system,
+          BlinkMacSystemFont,
+          "Segoe UI",
+          "Microsoft YaHei",
+          sans-serif;
+      }
+      button,
+      input,
+      select {
+        font: inherit;
+        color: inherit;
+      }
+      button,
+      select,
+      summary {
+        cursor: pointer;
+      }
+      button,
+      input,
+      select {
+        border: 1px solid var(--stroke);
+        border-radius: 8px;
+        background: white;
+        padding: 7px 12px;
+        font-size: 13px;
+      }
+      button:hover,
+      summary:hover {
+        color: var(--green);
+      }
+      button:focus-visible,
+      select:focus-visible,
+      input:focus-visible,
+      summary:focus-visible {
+        outline: 3px solid #63b795;
+        outline-offset: 3px;
+      }
+      main,
+      header > div {
+        margin: auto;
+        width: min(1130px, 93vw);
+      }
+      header {
+        background: white;
+        border-bottom: 1px solid var(--stroke);
+      }
+      header > div,
+      .bar,
+      .brand,
+      .tabs,
+      .intro,
+      .tools,
+      .pair,
+      .env,
+      .tags,
+      .matrixhead {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+      header > div {
+        min-height: 70px;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 12px 0;
+      }
+      .brand {
+        font-weight: 780;
+        font-size: 23px;
+        letter-spacing: -0.8px;
+      }
+      .mark {
+        display: grid;
+        grid-template-columns: repeat(2, 11px);
+        gap: 3px;
+        background: #143933;
+        border-radius: 9px;
+        padding: 6px;
+      }
+      .mark i {
+        height: 11px;
+        background: #76a995;
+        border-radius: 2px;
+      }
+      .mark i:nth-child(2) {
+        background: #f5ad86;
+      }
+      .mark i:nth-child(3) {
+        background: #e5f2dc;
+      }
+      .mark i:last-child {
+        background: var(--lime);
+      }
+      .brand small {
+        border-left: 1px solid var(--stroke);
+        padding-left: 15px;
+        margin-left: 5px;
+        font-size: 13px;
+        letter-spacing: 0;
+        font-weight: 500;
+        color: var(--muted);
+      }
+      main {
+        padding: 25px 0 40px;
+      }
+      select {
+        font-weight: 600;
+        max-width: 59vw;
+      }
+      .bar,
+      .tools,
+      .matrixhead {
+        justify-content: space-between;
+      }
+      .bar {
+        gap: 8px 15px;
+        margin-bottom: 19px;
+      }
+      h1,
+      h2,
+      h3,
+      p {
+        margin: 0;
+      }
+      h1 {
+        font-size: clamp(26px, 2.9vw, 37px);
+        line-height: 1.24;
+        letter-spacing: -0.035em;
+        margin: 14px 0;
+      }
+      h2 {
+        font-size: 20px;
+        letter-spacing: -0.02em;
+      }
+      #label {
+        font-size: 18px;
+        font-weight: 680;
+      }
+      code,
+      .mono,
+      .num,
+      .hash {
+        font-family: var(--mono);
+        overflow-wrap: anywhere;
+      }
+      .hash {
+        font-size: 13px;
+        color: var(--muted);
+      }
+      .hash b {
+        padding: 0 10px;
+        font-weight: 400;
+        color: #709587;
+      }
+      .hero {
+        display: grid;
+        grid-template-columns: 1fr 1.05fr;
+        align-items: center;
+        gap: 26px;
+        background: var(--paper);
+        border: 1px solid var(--stroke);
+        border-radius: 18px;
+        padding: 26px;
+      }
+      .intro {
+        font-size: 13px;
+        font-weight: 690;
+      }
+      .pill,
+      .tag,
+      .state {
+        display: inline-block;
+        padding: 3px 9px;
+        font-size: 12px;
+        font-weight: 650;
+        border-radius: 6px;
+        background: #eef1ef;
+        color: #4c635d;
+      }
+      .pill {
+        border-radius: 20px;
+        padding: 4px 12px;
+      }
+      .good {
+        color: var(--green);
+        background: #e2f5ea;
+      }
+      .bad {
+        color: var(--red);
+        background: #fce8e4;
+      }
+      .warn {
+        color: var(--amber);
+        background: #fff1d6;
+      }
+      .info {
+        color: var(--blue);
+        background: #e9eefa;
+      }
+      #description,
+      .env,
+      .foot,
+      .note {
+        color: var(--muted);
+        font-size: 14px;
+      }
+      .env {
+        margin-top: 20px;
+        gap: 6px 16px;
+        font: 12px/1.5 var(--mono);
+      }
+      .matrix {
+        border-radius: 13px;
+        background: #133631;
+        color: white;
+        padding: 20px 22px 22px;
+      }
+      .matrixhead {
+        color: #eaf4ee;
+        font-size: 14px;
+        font-weight: 650;
+        margin-bottom: 16px;
+      }
+      #scope {
+        color: #c7dbd2;
+        font-size: 12px;
+        font-weight: 400;
+        max-width: 100%;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: auto repeat(2, minmax(0, 1fr));
+        gap: 7px;
+        text-align: center;
+        align-items: stretch;
+      }
+      .axis {
+        color: #c6d9d1;
+        font-size: 12px;
+        align-self: center;
+        padding: 2px;
+      }
+      .axis.left {
+        text-align: left;
+        padding-right: 10px;
+      }
+      .tile {
+        background: #204840;
+        border: 1px solid #41645d;
+        border-radius: 9px;
+        padding: 10px 4px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        min-height: 83px;
+      }
+      .tile .num {
+        font-size: 23px;
+        color: var(--lime);
+        letter-spacing: -1px;
+        line-height: 1.2;
+        font-weight: 700;
+      }
+      .tile small {
+        font-size: 12px;
+        color: #ccdfd4;
+        margin-top: 6px;
+      }
+      .tile.failed {
+        border-color: #b57563;
+        background: #493c32;
+      }
+      .tile.failed .num {
+        color: #ffb497;
+      }
+      .tile.failed small {
+        color: #f5d1be;
+      }
+      .tile.unclear {
+        border-color: #b7a06f;
+      }
+      .tile.unclear .num {
+        color: #ffda91;
+      }
+      #notes:empty {
+        display: none;
+      }
+      #notes {
+        padding: 13px 18px;
+        border-radius: 10px;
+        background: #fff0d3;
+        color: #75441b;
+        margin-top: 16px;
+        overflow-wrap: anywhere;
+      }
+      .evidence {
+        margin: 26px 0 14px;
+      }
+      .tools {
+        gap: 12px;
+        margin: 12px 0;
+      }
+      .tabs {
+        gap: 5px;
+      }
+      .tabs button {
+        border-color: transparent;
+        background: transparent;
+      }
+      .tabs button[aria-pressed="true"] {
+        background: #20463e;
+        color: white;
+      }
+      #search {
+        width: 225px;
+      }
+      .results {
+        border: 1px solid var(--stroke);
+        border-radius: 14px;
+        background: #fff;
+        overflow: hidden;
+      }
+      .tr,
+      details.test > summary {
+        display: grid;
+        grid-template-columns: minmax(0, 1.55fr) minmax(184px, 1fr) minmax(184px, 1fr) minmax(125px, 0.95fr);
+        gap: 13px;
+        align-items: center;
+      }
+      .tr {
+        padding: 12px 19px;
+        color: var(--muted);
+        font-size: 12px;
+        font-weight: 600;
+        background: #f9fbf8;
+      }
+      details.test > summary {
+        border-top: 1px solid var(--stroke);
+        list-style: none;
+        padding: 14px 19px;
+      }
+      summary::-webkit-details-marker {
+        display: none;
+      }
+      details.test > summary:hover,
+      details.test[open] > summary {
+        background: #f5fbf7;
+      }
+      .name {
+        font: 600 13px/1.4 var(--mono);
+        overflow-wrap: anywhere;
+        position: relative;
+        padding-left: 17px;
+      }
+      .name:before {
+        content: "›";
+        color: #7b9790;
+        position: absolute;
+        left: 0;
+        font-size: 18px;
+        line-height: 16px;
+      }
+      details[open] .name:before {
+        transform: rotate(90deg);
+      }
+      .name small {
+        display: block;
+        font-weight: 400;
+        font-size: 12px;
+        color: var(--muted);
+        margin-top: 5px;
+      }
+      .pair,
+      .tags {
+        gap: 5px;
+        font-size: 12px;
+        color: #72928c;
+      }
+      .pair .state {
+        padding: 3px 7px;
+      }
+      .smallhead {
+        display: none;
+      }
+      .inspection {
+        padding: 10px 20px 20px;
+        background: #f5fbf7;
+        font-size: 13px;
+        overflow-wrap: anywhere;
+      }
+      .inspection p {
+        margin: 5px 0;
+      }
+      #empty {
+        padding: 21px;
+        color: var(--muted);
+      }
+      #replay {
+        background: white;
+        border: 1px solid var(--stroke);
+        border-radius: 12px;
+        margin-top: 18px;
+        padding: 16px 20px;
+      }
+      #replay summary {
+        font-weight: 650;
+      }
+      pre {
+        color: #e3f7eb;
+        background: #163a34;
+        border-radius: 9px;
+        font: 13px/1.6 var(--mono);
+        padding: 15px;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+        user-select: all;
+      }
+      .note {
+        margin-top: 10px;
+        overflow-wrap: anywhere;
+      }
+      .foot {
+        font-size: 12px;
+        margin: 18px 2px;
+      }
+      @media (max-width: 880px) {
+        .hero {
+          grid-template-columns: 1fr;
+          gap: 20px;
+        }
+        .tr,
+        details.test > summary {
+          grid-template-columns: minmax(0, 1.2fr) 1fr 1fr minmax(100px, 0.8fr);
+          gap: 8px;
+        }
+        .hero {
+          padding: 20px;
+        }
+        .axis.left {
+          padding-right: 2px;
+        }
+      }
+      @media (max-width: 720px) {
+        .brand small,
+        .tr {
+          display: none;
+        }
+        .brand {
+          font-size: 20px;
+        }
+        header > div {
+          padding: 15px 0;
+        }
+        main {
+          padding-top: 15px;
+        }
+        .matrix {
+          padding: 14px;
+        }
+        .hero {
+          padding: 15px;
+        }
+        .grid {
+          gap: 5px;
+        }
+        .tile {
+          padding: 6px 1px;
+        }
+        .tile .num {
+          font-size: 19px;
+        }
+        .axis,
+        .tile small {
+          font-size: 11px;
+        }
+        details.test > summary {
+          grid-template-columns: 1fr 1fr;
+          padding: 13px;
+          gap: 10px;
+        }
+        .name,
+        .tags {
+          grid-column: span 2;
+        }
+        .smallhead {
+          display: block;
+          flex-basis: 100%;
+          color: var(--muted);
+        }
+        .results > details:first-of-type > summary {
+          border-top: 0;
+        }
+        #search {
+          width: 100%;
+        }
+        .tabs {
+          gap: 3px;
+        }
+        .tabs button {
+          padding: 6px 8px;
+        }
+        .inspection {
+          padding: 10px 13px;
+        }
+        .bar {
+          margin-bottom: 12px;
+        }
+        #replay {
+          padding: 13px;
+        }
+        .pair {
+          align-content: start;
+        }
+        .pair .state {
+          font-size: 11px;
+          padding: 2px 5px;
+        }
+      }
+      @media print {
+        header,
+        .tools,
+        button,
+        .foot {
+          display: none;
+        }
+        .hero,
+        .results {
+          break-inside: avoid;
+        }
+        .matrix {
+          print-color-adjust: exact;
+        }
+        main {
+          padding: 0;
+          width: 100%;
+        }
+      }
+      .patch {
+        border: 1px solid var(--stroke);
+        background: white;
+        border-radius: 12px;
+        margin-top: 18px;
+        overflow: hidden;
+      }
+      .patch summary {
+        font-weight: 650;
+        padding: 14px 20px;
+      }
+      .patch pre {
+        margin: 0;
+        padding: 10px 0;
+        border-radius: 0;
+        overflow-wrap: anywhere;
+      }
+      .patch pre span {
+        display: block;
+        min-height: 1.5em;
+        padding: 0 18px;
+      }
+      .patch .added {
+        background: #285c48;
+        color: #d5ffc6;
+      }
+      .patch .deleted {
+        background: #673b36;
+        color: #ffded3;
+      }
+      .patch .infoLine {
+        color: #a2c6c3;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div>
+        <div class="brand">
+          <span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>PatchCross
+          <small id="subtitle"></small>
+        </div>
+        <div class="tabs">
+          <select id="choose"></select
+          ><button type="button" id="lang"></button>
+        </div>
+      </div>
+    </header>
+    <main>
+      <div class="bar">
+        <div id="label"></div>
+        <span class="hash" id="hash"></span>
+      </div>
+      <section class="hero">
+        <div>
+          <div class="intro"><span id="status" class="pill"></span><span id="repeats"></span></div>
+          <h1 id="headline"></h1>
+          <p id="description"></p>
+          <div class="env" id="env"></div>
+        </div>
+        <div class="matrix">
+          <div class="matrixhead"><span id="mtitle"></span><span id="scope" class="mono"></span></div>
+          <div class="grid" id="matrix"></div>
+        </div>
+      </section>
+      <div id="notes"></div>
+      <details class="patch" id="patch" hidden>
+        <summary id="patchTitle"></summary>
+        <pre id="patchLines"></pre>
+      </details>
+      <section class="evidence">
+        <h2 id="cases"></h2>
+        <div class="tools">
+          <div class="tabs" id="filters"></div>
+          <input id="search" type="search" />
+        </div>
+        <div class="results">
+          <div class="tr" id="tr"></div>
+          <div id="rows"></div>
+          <p id="empty" aria-live="polite"></p>
+        </div>
+      </section>
+      <details id="replay">
+        <summary id="how"></summary>
+        <pre id="command"></pre>
+        <p id="meta" class="note"></p>
+      </details>
+      <div class="foot" id="foot"></div>
+    </main>
+    <script id="data" type="application/json">
+      __PATCHCROSS_DATA__
+    </script>
+    <script>
+      "use strict";
+      const reports = JSON.parse(document.getElementById("data").textContent);
+      const $ = (id) => document.getElementById(id);
+      const node = (tag, cls = "", value = "") => {
+        const el = document.createElement(tag);
+        el.className = cls;
+        el.textContent = value;
+        return el;
+      };
+      let zh = document.documentElement.lang === "zh",
+        index = 0,
+        filter = "changes";
+      const t = (en, cn) => (zh ? cn : en);
+      const keys = ["base_old", "base_new", "head_old", "head_new"];
+      function words() {
+        return {
+          pass: ["Pass", "通过", "good"],
+          assertion: ["Fail", "断言失败", "bad"],
+          absent: ["Absent", "无此项", ""],
+          skipped: ["Skip", "跳过", "warn"],
+          xfail: ["XFail", "预期失败", "warn"],
+          xpass: ["XPass", "意外通过", "warn"],
+          error: ["Error", "异常", "warn"],
+          unstable: ["Unstable", "不稳定", "warn"],
+          incomplete: ["Partial", "未完成", "warn"],
+          hidden: ["Hidden break", "新测试掩盖", "bad"],
+          old_break: ["Old test broke", "旧测试失效", "bad"],
+          new_break: ["New regression", "新增失败", "bad"],
+          reproduced: ["Fail → pass", "失败转通过", "good"],
+          base_failed: ["Failed on base", "基线已失败", "warn"],
+          still_failing: ["Fails on head", "新版仍失败", "bad"],
+          removed: ["Removed", "新套件已移除", "warn"],
+          uncertain: ["Uncertain", "需核实", "warn"],
+          always_passed: ["Passed both", "两版都通过", "info"],
+          unchanged: ["Unchanged", "结果一致", ""],
+          verified: ["Verified", "已验证", "good"],
+          review: ["Review required", "需要复查", "bad"],
+          inconclusive: ["Inconclusive", "证据不完整", "warn"],
+          not_reproduced: ["Not reproduced", "未复现", "info"],
+        };
+      }
+      function badge(key, cls = "tag") {
+        const v = words()[key] || [key, key, ""];
+        return node("span", cls + " " + v[2], t(v[0], v[1]));
+      }
+      function pair(start, end, label) {
+        const box = node("div", "pair");
+        box.append(
+          node("span", "smallhead", label),
+          badge(start, "state"),
+          node("span", "", "→"),
+          badge(end, "state"),
+        );
+        return box;
+      }
+      function details(row, r) {
+        const detail = node("details", "test"),
+          summary = node("summary"),
+          parts = row.node.split("::");
+        const file = parts.shift(),
+          title = node("div", "name", parts.join(" › ") || file);
+        if (parts.length) title.append(node("small", "", file));
+        const labels = node("div", "tags");
+        for (const tag of row.tags) labels.append(badge(tag));
+        const [a, b, c, d] = row.states;
+        summary.append(
+          title,
+          pair(b, d, t("Proposed tests", "新测试")),
+          pair(a, c, t("Original tests", "旧测试")),
+          labels,
+        );
+        const extra = node("div", "inspection");
+        extra.append(node("code", "", row.node));
+        const captions = [
+          t("Base · original", "旧代码 · 旧测试"),
+          t("Base · proposed", "旧代码 · 新测试"),
+          t("Head · original", "新代码 · 旧测试"),
+          t("Head · proposed", "新代码 · 新测试"),
+        ];
+        keys.forEach((key, i) => {
+          const meta = r.cells[key].cases[row.node] || {},
+            p = node("p", "", captions[i] + "  ");
+          p.append(badge(row.states[i], "state"));
+          p.append(
+            node(
+              "code",
+              "",
+              " " +
+                [meta.exception, meta.at, (meta.attempts || []).join(" / ")].filter(Boolean).join(" · "),
+            ),
+          );
+          extra.append(p);
+        });
+        detail.append(summary, extra);
+        return detail;
+      }
+      function renderRows() {
+        const r = reports[index],
+          q = $("search").value.trim().toLowerCase();
+        const groups = {
+          changes: [t("Findings", "发现"), (x) => !x.tags.includes("unchanged")],
+          proof: [t("Fail → pass", "失败转通过"), (x) => x.tags.includes("reproduced")],
+          risk: [
+            t("Review", "需复查"),
+            (x) => x.tags.some((a) => !["unchanged", "always_passed", "reproduced"].includes(a)),
+          ],
+          all: [t("All", "全部"), () => true],
+        };
+        $("filters").replaceChildren();
+        for (const [key, [name, choose]] of Object.entries(groups)) {
+          const button = node("button", "", name + "  " + r.rows.filter(choose).length);
+          button.setAttribute("aria-pressed", String(filter === key));
+          button.onclick = () => {
+            filter = key;
+            renderRows();
+            $("filters").children[Object.keys(groups).indexOf(key)].focus();
+          };
+          $("filters").append(button);
+        }
+        const matches = r.rows.filter((x) => groups[filter][1](x) && x.node.toLowerCase().includes(q));
+        const list = $("rows");
+        list.replaceChildren();
+        let shown = 0;
+        const more = () => {
+          const stop = Math.min(matches.length, shown + 120);
+          while (shown < stop) list.append(details(matches[shown++], r));
+          $("empty").replaceChildren();
+          $("empty").hidden = shown === matches.length && shown > 0;
+          if (shown < matches.length) {
+            const next = node("button", "", t("Show more", "加载更多") + " · " + (matches.length - shown));
+            next.onclick = more;
+            $("empty").append(next);
+          } else if (!shown)
+            $("empty").textContent = t(
+              "No matching cases. Try All or change the search.",
+              "没有匹配的用例，可以查看全部或调整搜索。",
+            );
+        };
+        more();
+      }
+      function render() {
+        const r = reports[index],
+          n = r.counts,
+          proof = n.reproduced || 0,
+          hidden = n.hidden || 0,
+          old = n.old_break || 0;
+        const steady = r.rows.filter((x) => x.states[0] === "pass" && x.states[2] === "pass").length;
+        const titles = {
+          verified: t("The fix holds up", "这次修复经得起复查"),
+          review: hidden
+            ? t("A green suite hides a break", "新测试通过了，旧行为却坏了")
+            : t("Check the remaining failures", "还有失败需要复查"),
+          inconclusive: t("Some evidence is missing", "有些结果还不能下结论"),
+          not_reproduced: t("No red-to-green result", "没有观察到失败转通过"),
+        };
+        document.documentElement.lang = zh ? "zh" : "en";
+        document.title = r.label + " · PatchCross";
+        $("subtitle").textContent = t("Patch review", "补丁验收");
+        $("lang").textContent = zh ? "English" : "中文";
+        $("choose").hidden = reports.length === 1;
+        $("choose").setAttribute("aria-label", t("Choose report", "选择报告"));
+        $("label").textContent = r.label;
+        $("hash").replaceChildren(r.base.slice(0, 10), node("b", "", "→"), r.head.slice(0, 10));
+        const status = badge(r.verdict, "pill");
+        status.id = "status";
+        $("status").replaceWith(status);
+        $("repeats").textContent = t(
+          r.repeat + " run" + (r.repeat === 1 ? "" : "s") + " per cell",
+          "每组运行 " + r.repeat + " 次",
+        );
+        $("headline").textContent = titles[r.verdict];
+        let desc = t(
+          proof +
+            " proposed tests failed an assertion on base and passed on head. " +
+            steady +
+            " original tests passed on both revisions.",
+          proof +
+            " 项新套件断言在旧代码上失败，在新代码上通过。" +
+            steady +
+            " 项原有测试在两个版本上都通过。",
+        );
+        if (old)
+          desc +=
+            " " +
+            t(old + " previously passing tests now fail.", "有 " + old + " 项原有测试在新代码上失败。");
+        if (hidden)
+          desc +=
+            " " +
+            t(
+              hidden + " of those failures disappear with the proposed tests.",
+              "换上新测试后，其中 " + hidden + " 项失败消失了。",
+            );
+        if (n.uncertain)
+          desc += " " + t(n.uncertain + " cases need investigation.", n.uncertain + " 项结果需要核实。");
+        if (n.base_failed)
+          desc +=
+            " " +
+            t(
+              n.base_failed + " original failures predate this patch.",
+              n.base_failed + " 项在打补丁前就已失败。",
+            );
+        $("description").textContent = desc;
+        const example = r.example === "checkout";
+        if (example)
+          $("description").textContent = t(
+            "The patch fixes empty carts. But free shipping at exactly 50 stopped working when the test changed from 50 to 51. All three proposed tests passed.",
+            "补丁修好了空购物车收费的问题，却让刚好满 50 元的订单不再免运费。测试金额从 50 改成 51 后，三项新测试全过了。",
+          );
+        $("patch").hidden = !r.test_diff;
+        $("patch").open = !!r.test_diff && example;
+        $("patchTitle").textContent = t("Test edits · original and proposed", "测试改动 · 旧版与新版");
+        $("patchLines").replaceChildren();
+        if (r.test_diff)
+          for (const line of r.test_diff.split("\n")) {
+            const marker =
+              line.startsWith("+++") ||
+              line.startsWith("---") ||
+              line.startsWith("diff ") ||
+              line.startsWith("index ") ||
+              line.startsWith("@@");
+            if (example && (marker || !line.trim() || line.trim() === "+")) continue;
+            $("patchLines").append(
+              node(
+                "span",
+                marker ? "infoLine" : line[0] === "+" ? "added" : line[0] === "-" ? "deleted" : "",
+                line,
+              ),
+            );
+          }
+        $("env").replaceChildren(
+          ...[r.platform, "Python " + r.python, "pytest " + (r.pytest.join(", ") || "?")].map((e) =>
+            node("span", "", e),
+          ),
+        );
+        $("mtitle").textContent = t("Test matrix", "四组对照");
+        $("scope").textContent = r.select.length ? t("Selected tests", "指定用例") : r.suite + "/";
+        const matrix = $("matrix");
+        matrix.replaceChildren(
+          node("span"),
+          node("div", "axis", t("Original tests", "旧测试")),
+          node("div", "axis", t("Proposed tests", "新测试")),
+        );
+        const notes = $("notes");
+        notes.replaceChildren();
+        const names = [t("Base code", "旧代码"), t("Head code", "新代码")];
+        keys.forEach((key, i) => {
+          if (i % 2 === 0) matrix.append(node("div", "axis left", names[i / 2]));
+          const cell = r.cells[key],
+            counts = cell.counts,
+            total = Object.values(counts).reduce((a, b) => a + b, 0),
+            fails = counts.assertion || 0;
+          const passed = counts.pass || 0,
+            missing = total - passed - fails;
+          const tile = node(
+            "div",
+            "tile" + (fails ? " failed" : cell.errors.length || missing ? " unclear" : ""),
+          );
+          const pieces = [t("passed", "通过")];
+          if (fails) pieces.push(t(fails + " failed", fails + " 失败"));
+          if (missing) pieces.push(t(missing + " other", missing + " 其他"));
+          tile.append(
+            node("span", "num", passed + " / " + total),
+            node("small", "", total ? pieces.join(" · ") : t("No cases", "没有用例")),
+          );
+          tile.title =
+            Object.entries(counts)
+              .map(([k, v]) => k + " × " + v)
+              .join(" · ") +
+            " · " +
+            cell.seconds +
+            " s";
+          matrix.append(tile);
+          if (cell.errors.length) notes.append(node("p", "", key + " · " + cell.errors.join(" · ")));
+        });
+        if (r.settings_changed.length)
+          notes.append(
+            node(
+              "p",
+              "",
+              t("Test settings changed outside the test directory. ", "测试目录以外的配置也发生了变化。") +
+                r.settings_changed.join(", "),
+            ),
+          );
+        $("tr").replaceChildren(
+          ...[
+            t("Test case", "测试用例"),
+            t("Proposed · base → head", "新测试 · 旧代码 → 新代码"),
+            t("Original · base → head", "旧测试 · 旧代码 → 新代码"),
+            t("Finding", "发现"),
+          ].map((s) => node("span", "", s)),
+        );
+        $("cases").textContent = t("Evidence by test", "逐项证据");
+        $("search").placeholder = t("Filter by name or path", "搜索用例名或路径");
+        $("search").setAttribute("aria-label", $("search").placeholder);
+        $("how").textContent = t("Reproduce this result", "复现本次验收");
+        $("command").textContent = r.command;
+        $("meta").textContent =
+          t(
+            "Run in the trusted repository with the same dependencies. Only committed files were compared. ",
+            "在已信任的仓库根目录、使用相同依赖运行。只比较已提交的文件。",
+          ) +
+          t("Base tip ", "基准分支顶端 ") +
+          r.base_tip;
+        if (example)
+          $("meta").textContent = t(
+            "Run from the PatchCross project root with the package installed. The script creates a temporary demo repository.",
+            "安装后在 PatchCross 项目根目录运行。脚本会新建临时仓库，重演这个模拟案例。",
+          );
+        $("foot").textContent =
+          "PatchCross " +
+          r.patchcross +
+          "   /   " +
+          t(
+            "Offline report. This comparison covers only the selected tests. Check whether behavior changes were intentional.",
+            "离线报告。结论只覆盖本次选择的测试。行为变化是否符合预期，仍需人工判断。",
+          );
+        renderRows();
+      }
+      reports.forEach((r, i) => {
+        const opt = node("option", "", r.label);
+        opt.value = i;
+        $("choose").append(opt);
+      });
+      $("lang").onclick = () => {
+        zh = !zh;
+        render();
+      };
+      $("choose").onchange = (e) => {
+        index = Number(e.target.value);
+        filter = "changes";
+        $("search").value = "";
+        $("replay").open = false;
+        render();
+      };
+      $("search").oninput = renderRows;
+      render();
+    </script>
+  </body>
+</html>

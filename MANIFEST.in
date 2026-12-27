@@ -1,0 +1,4 @@
+include LICENSE README.md README.zh-CN.md action.yml CONTRIBUTING.md
+recursive-include docs *.md *.png
+recursive-include examples *.py *.yml
+recursive-include tests *.py

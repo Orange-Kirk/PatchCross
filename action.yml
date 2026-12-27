@@ -1,0 +1,53 @@
+name: PatchCross
+description: Compare a trusted patch against both the original and proposed pytest suites
+inputs:
+  repo:
+    description: Path to a checked-out, trusted Git repository
+    default: "."
+  base:
+    description: Local base revision or branch with its history available
+    required: true
+  head:
+    description: Proposed revision
+    default: HEAD
+  tests:
+    description: Directory containing only tests and their fixtures
+    default: tests
+  repeat:
+    description: Independent runs for each of the four combinations
+    default: "1"
+  timeout:
+    description: Seconds allowed per run
+    default: "120"
+runs:
+  using: composite
+  steps:
+    - name: Run four-way comparison and write the job summary
+      shell: python
+      env:
+        FY_REPO: ${{ inputs.repo }}
+        FY_BASE: ${{ inputs.base }}
+        FY_HEAD: ${{ inputs.head }}
+        FY_TESTS: ${{ inputs.tests }}
+        FY_REPEAT: ${{ inputs.repeat }}
+        FY_TIMEOUT: ${{ inputs.timeout }}
+      run: |
+        import os
+        import subprocess
+        import sys
+        import tempfile
+        from pathlib import Path
+
+        # Invoke this copy of PatchCross, never a package from the target's import path.
+        launch = "import sys;sys.path.insert(0,sys.argv.pop(1));from patchcross.cli import main;sys.exit(main())"
+        src = Path(os.environ["GITHUB_ACTION_PATH"]) / "src"
+        with tempfile.TemporaryDirectory() as folder:
+            args = [sys.executable, "-I", "-c", launch, str(src), "verify", "--out", folder]
+            for key in ("repo", "base", "head", "tests", "repeat", "timeout"):
+                args.append("--" + key + "=" + os.environ["FY_" + key.upper()])
+            code = subprocess.run(args).returncode
+            report = Path(folder) / "report.md"
+            if report.is_file():
+                with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as stream:
+                    stream.write(report.read_text(encoding="utf-8"))
+            raise SystemExit(code)
